@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "微软双语邮件翻译",
+  "version": "1.0.0",
+  "description": "按段落双语阅读邮件，支持选中文字翻译，使用微软翻译。",
+  "browser_specific_settings": {
+    "gecko": { "id": "{e5b44a8d-017c-4fb7-bbcd-95c4ac04bf92}", "strict_min_version": "128.0" }
+  },
+  "permissions": ["messagesModify", "storage", "https://edge.microsoft.com/*", "https://api.cognitive.microsofttranslator.com/*"],
+  "background": { "scripts": ["translator.js", "background.js"] },
+  "message_display_action": { "default_title": "微软双语翻译", "default_popup": "popup.html" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_security_policy": "script-src 'self'; object-src 'none'"
+}

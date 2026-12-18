@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>微软双语邮件翻译 · 设置</title><link rel="stylesheet" href="ui.css"><body>
+<main><div class="eyebrow">THUNDERBIRD · MICROSOFT TRANSLATOR</div><h1>读邮件，少一道语言障碍。</h1><p>点击邮件上方的“翻译全文”，在每段原文下方阅读译文。</p>
+<form id="settings"><label>目标语言<select id="target"></select></label>
+<label>微软翻译服务<select id="provider"><option value="edge">微软 Edge（免密钥，默认）</option><option value="azure">Azure AI Translator（官方密钥）</option></select></label>
+<p>Edge 接口与简约翻译 KT 使用的接口相同，无需填写密钥；微软可能调整或限制该接口。</p>
+<fieldset id="azure"><legend>Azure 官方服务</legend><label>翻译资源密钥<input id="key" type="password" autocomplete="off" spellcheck="false"></label><label>资源区域<input id="region" placeholder="例如 eastasia；全局资源可留空" autocomplete="off" spellcheck="false"></label><p>使用 Azure 的标准全球翻译端点，费用按你的 Azure 账户计费。密钥只保存在本机插件设置中。</p></fieldset>
+<button class="primary" type="submit">保存设置</button><p id="status" role="status"></p></form>
+<aside><h2>哪些内容会发出去？</h2><p>只有主动点击翻译时，才把邮件显示的正文或选中文字发送给微软。不会主动上传附件、收件人列表，也不修改邮件原件。译文仅保留在当前阅读页面，切换邮件后清除。</p><p>明确标记为代码的内容不参加全文翻译；如需翻译，可以选中它再点“翻译选中”。加密邮件解密后显示的文字也可能被你选中翻译，请自行决定是否发送。</p></aside>
+</main><script src="translator.js"></script><script src="options.js"></script></body></html>
