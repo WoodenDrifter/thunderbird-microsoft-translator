@@ -3,6 +3,52 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { translate, chunks, settings } = require('../translator.js');
+const { splitParagraph, endpoint } = require('../translator.js');
+
+test('paragraph offsets preserve newlines and split long lines without breaking emoji', () => {
+  const text = 'First line.\r\nSecond line.\n\n' + 'A sentence with emoji 😀. '.repeat(90);
+  const parts = splitParagraph(text);
+  assert.equal(parts.map(p => text.slice(p.start, p.end)).join(''), text);
+  assert.ok(parts.length > 5);
+  assert.ok(parts.every(p => p.end - p.start <= 450 && !/[\uD800-\uDBFF]$/.test(text.slice(p.start,p.end))));
+  assert.equal(text.slice(parts[0].start,parts[0].end), 'First line.\r\n');
+});
+
+test('custom endpoints reject credentials, query secrets and nonlocal insecure HTTP', () => {
+  for (const value of ['http://example.com/api','https://user:pass@example.com/api','https://example.com/api?key=dummy','file:///tmp/api']) assert.throws(() => endpoint({provider:'llm',endpoint:value}));
+  assert.equal(endpoint({provider:'llm',endpoint:'http://localhost:1234/v1/chat/completions'}).port,'1234');
+});
+
+test('LLM sends OpenAI compatible messages and treats source as user data', async () => {
+  const result = await translate(['Synthetic example only'], {provider:'llm',model:'dummy-model',key:'dummy-key',endpoint:'https://example.com/v1/chat/completions'}, async (url, request) => {
+    assert.equal(url,'https://example.com/v1/chat/completions');
+    assert.equal(request.headers.Authorization,'Bearer dummy-key');
+    assert.equal(request.redirect,'error');
+    const body = JSON.parse(request.body);
+    assert.equal(body.model,'dummy-model');
+    assert.equal(body.messages[1].content,'Synthetic example only');
+    assert.equal(body.messages[1].role,'user');
+    return {ok:true,json:async()=>({choices:[{message:{content:'人工示例'}}]})};
+  });
+  assert.deepEqual(result,['人工示例']);
+});
+
+test('NiuTrans uses POST form with language mapping and validates response', async () => {
+  const result = await translate(['Hello'], {provider:'niutrans',key:'dummy-key'}, async (url, request) => {
+    assert.equal(new URL(url).hostname,'api.niutrans.com');
+    const body = new URLSearchParams(request.body);
+    assert.equal(body.get('src_text'),'Hello');
+    assert.equal(body.get('apikey'),'dummy-key');
+    assert.equal(body.get('to'),'zh');
+    return {ok:true,json:async()=>({tgt_text:'你好'})};
+  });
+  assert.deepEqual(result,['你好']);
+  await assert.rejects(translate(['Hello'],{provider:'niutrans',key:'dummy-key'},async()=>({ok:true,json:async()=>({error_msg:'dummy-key'})})),/有效译文/);
+});
+
+test('custom API failures never echo provider body or credentials', async () => {
+  await assert.rejects(translate(['Hello'],{provider:'llm',model:'dummy',key:'dummy-key'},async()=>{throw new Error('dummy-key');}), error => !error.message.includes('dummy-key'));
+});
 
 test('long text chunks preserve surrogate pairs and reconstruct original', () => {
   const text = '😀Hello world\n'.repeat(1000);

@@ -1,10 +1,16 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><title>微软双语邮件翻译 · 设置</title><link rel="stylesheet" href="ui.css"><body>
-<main><div class="eyebrow">THUNDERBIRD · MICROSOFT TRANSLATOR</div><h1>读邮件，少一道语言障碍。</h1><p>点击邮件上方的“翻译全文”，在每段原文下方阅读译文。</p>
+<html lang="zh-CN"><meta charset="utf-8"><title>双语邮件翻译 · 设置</title><link rel="stylesheet" href="ui.css"><body>
+<main><div class="eyebrow">THUNDERBIRD · BILINGUAL TRANSLATOR</div><h1>读邮件，少一道语言障碍。</h1><p>按换行与长度分段，在原文后阅读译文。</p>
 <form id="settings"><label>目标语言<select id="target"></select></label>
-<label>微软翻译服务<select id="provider"><option value="edge">微软 Edge（免密钥，默认）</option><option value="azure">Azure AI Translator（官方密钥）</option></select></label>
-<p>Edge 接口与简约翻译 KT 使用的接口相同，无需填写密钥；微软可能调整或限制该接口。</p>
-<fieldset id="azure"><legend>Azure 官方服务</legend><label>翻译资源密钥<input id="key" type="password" autocomplete="off" spellcheck="false"></label><label>资源区域<input id="region" placeholder="例如 eastasia；全局资源可留空" autocomplete="off" spellcheck="false"></label><p>使用 Azure 的标准全球翻译端点，费用按你的 Azure 账户计费。密钥只保存在本机插件设置中。</p></fieldset>
+<label>外观<select id="theme"><option value="auto">跟随系统</option><option value="light">日间模式</option><option value="dark">夜间模式</option></select></label>
+<label>服务类别<select id="category"><option value="translation">专用翻译 API</option><option value="llm">通用 LLM（OpenAI 兼容）</option></select></label>
+<label id="provider-row">翻译服务<select id="provider"><option value="edge">微软 Edge（免密钥，默认）</option><option value="azure">Azure AI Translator</option><option value="niutrans">小牛翻译（传统文本 API）</option><option value="llm" hidden>通用 LLM</option></select></label>
+<p id="edge-note">Edge 接口与简约翻译 KT 使用的接口相同，无需填写密钥；微软可能调整或限制该接口。</p>
+<label id="endpoint-row">API 完整端点<input id="endpoint" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/v1/chat/completions"><small>LLM 填写完整 chat/completions 地址；留空使用默认地址。支持 HTTPS 与本机 HTTP。保存时申请对应网站访问权限。</small></label>
+<label id="key-row">API 密钥<input id="key" type="password" autocomplete="off" spellcheck="false"><small>只存储在本机插件设置中。LLM 本地服务可以留空。</small></label>
+<fieldset id="azure"><legend>Azure 官方服务</legend><label>资源区域<input id="region" placeholder="例如 eastasia；全局资源可留空" autocomplete="off" spellcheck="false"></label><p>使用 Azure 标准全球翻译端点，费用按你的 Azure 账户计费。</p></fieldset>
+<fieldset id="llm"><legend>通用 LLM</legend><label>模型名称<input id="model" placeholder="填写服务商提供的模型 ID" autocomplete="off" spellcheck="false"></label><label>额外翻译要求<textarea id="prompt" rows="3" placeholder="例如：保留产品名称，使用自然简洁的中文。"></textarea></label><p>支持 OpenAI Chat Completions 兼容协议。每段独立请求；费用、额度和数据处理规则由你选择的服务商决定。不支持仅提供 Responses、Anthropic 或 Gemini 原生协议的端点。</p></fieldset>
+<p id="niutrans-note">小牛使用传统文本 API（apikey / src_text / tgt_text），默认端点为 https://api.niutrans.com/NiuTransServer/translation。请确认密钥支持该接口；新版 v2 的 AppID 签名协议暂不支持。</p>
 <button class="primary" type="submit">保存设置</button><p id="status" role="status"></p></form>
-<aside><h2>哪些内容会发出去？</h2><p>只有主动点击翻译时，才把邮件显示的正文或选中文字发送给微软。不会主动上传附件、收件人列表，也不修改邮件原件。译文仅保留在当前阅读页面，切换邮件后清除。</p><p>明确标记为代码的内容不参加全文翻译；如需翻译，可以选中它再点“翻译选中”。加密邮件解密后显示的文字也可能被你选中翻译，请自行决定是否发送。</p></aside>
+<aside><h2>哪些内容会发出去？</h2><p>只有主动点击翻译时，才把邮件显示的正文或选中文字发送给所选服务商。自定义端点会接收文字及你填写的密钥，请确认地址可信。不会主动上传附件、收件人列表，也不修改邮件原件。译文仅保留在当前阅读页面。</p><p>明确标记为代码的内容不参加全文翻译；如需翻译，可以选中它再点“翻译选中”。加密邮件解密后显示的文字也可能被你选中翻译，请自行决定是否发送。</p></aside>
 </main><script src="translator.js"></script><script src="options.js"></script></body></html>

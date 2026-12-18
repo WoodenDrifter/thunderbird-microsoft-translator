@@ -1,4 +1,4 @@
-const registration = messenger.messageDisplayScripts.register({ js: [{ file: "content.js" }] });
+const registration = messenger.messageDisplayScripts.register({ js: [{ file: "translator.js" }, { file: "content.js" }] });
 registration.catch(console.error);
 // Serialize requests so separate mail tabs cannot flood the service.
 let queue = Promise.resolve();
